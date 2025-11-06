@@ -145,9 +145,7 @@ Breakdown:
 ✅ Custom mixin `OrganizerRequiredMixin`  
 ✅ Tailwind CSS styling  
 
-## Anti-AI Pledge
 
-I confirm that no code or text in this submission was produced by any AI tool (e.g., ChatGPT, Copilot). Any automated generation (e.g., icons or placeholder text) used is explicitly listed with its exact prompt.
 
 **External Resources Used:**
 - Django documentation (https://docs.djangoproject.com)
