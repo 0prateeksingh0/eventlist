@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Session - EventLite{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <div class="bg-white rounded-lg shadow-lg p-8">
+        <div class="text-center mb-6">
+            <svg class="w-16 h-16 mx-auto text-red-500 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+            </svg>
+            <h1 class="text-3xl font-bold text-gray-900 mb-2">Delete Session</h1>
+            <p class="text-gray-600">Are you sure you want to delete this session?</p>
+        </div>
+        
+        <div class="bg-gray-50 border border-gray-200 rounded-lg p-4 mb-6">
+            <h2 class="text-xl font-semibold text-gray-900">{{ object.title }}</h2>
+            <p class="text-gray-600 mt-2">
+                {{ object.starts_at|date:"M d, Y - g:i A" }} - {{ object.ends_at|date:"g:i A" }}
+            </p>
+            <p class="text-gray-500 text-sm mt-2">Event: {{ object.event.title }}</p>
+        </div>
+        
+        <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-6">
+            <p class="font-medium">⚠️ Warning</p>
+            <p class="text-sm mt-1">This action cannot be undone.</p>
+        </div>
+        
+        <form method="post" class="space-y-4">
+            {% csrf_token %}
+            <div class="flex space-x-4">
+                <button type="submit" 
+                        class="flex-1 bg-red-500 text-white py-3 rounded-lg font-medium hover:bg-red-600 transition">
+                    Yes, Delete Session
+                </button>
+                <a href="{% url 'event_detail' object.event.pk %}" 
+                   class="flex-1 bg-gray-200 text-gray-700 py-3 rounded-lg font-medium hover:bg-gray-300 transition text-center">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+

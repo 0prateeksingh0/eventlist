@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ event.title }} - EventLite{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <!-- Event Header -->
+    <div class="bg-white rounded-lg shadow-lg p-8 mb-6">
+        <div class="flex justify-between items-start mb-4">
+            <h1 class="text-4xl font-bold text-gray-900 flex-1">{{ event.title }}</h1>
+            
+            {% if user.is_authenticated and user.profile.role == 'ATTENDEE' %}
+                <button class="bookmark-btn text-3xl transition-transform hover:scale-110" 
+                        data-event-id="{{ event.pk }}"
+                        data-bookmarked="{% if is_bookmarked %}true{% else %}false{% endif %}">
+                    {% if is_bookmarked %}
+                        <span class="text-yellow-500">★</span>
+                    {% else %}
+                        <span class="text-gray-300">☆</span>
+                    {% endif %}
+                </button>
+            {% endif %}
+        </div>
+        
+        <div class="flex items-center space-x-6 text-gray-600 mb-6">
+            <div class="flex items-center">
+                <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/>
+                </svg>
+                <span>Organized by <strong>{{ event.organizer.username }}</strong></span>
+            </div>
+            <div class="flex items-center">
+                <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/>
+                </svg>
+                <span>{{ event.starts_at|date:"F d, Y - g:i A" }}</span>
+            </div>
+        </div>
+        
+        <p class="text-gray-700 text-lg leading-relaxed mb-6">{{ event.description }}</p>
+        
+        <!-- Organizer Actions -->
+        {% if user.is_authenticated and user == event.organizer %}
+            <div class="flex space-x-3 pt-4 border-t border-gray-200">
+                <a href="{% url 'event_update' event.pk %}" 
+                   class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition font-medium">
+                    Edit Event
+                </a>
+                <a href="{% url 'session_create' event.pk %}" 
+                   class="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition font-medium">
+                    Add Session
+                </a>
+                <a href="{% url 'event_delete' event.pk %}" 
+                   class="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition font-medium">
+                    Delete Event
+                </a>
+            </div>
+        {% endif %}
+    </div>
+    
+    <!-- Sessions -->
+    <div class="bg-white rounded-lg shadow-lg p-8 mb-6">
+        <h2 class="text-2xl font-bold text-gray-900 mb-4">Sessions</h2>
+        
+        {% if event.sessions.all %}
+            <div class="space-y-4">
+                {% for session in event.sessions.all %}
+                    <div class="border border-gray-200 rounded-lg p-4 hover:border-primary transition">
+                        <div class="flex justify-between items-start">
+                            <div class="flex-1">
+                                <h3 class="text-lg font-semibold text-gray-900">{{ session.title }}</h3>
+                                <p class="text-gray-600 text-sm mt-1">
+                                    {{ session.starts_at|date:"M d, Y - g:i A" }} - {{ session.ends_at|date:"g:i A" }}
+                                </p>
+                            </div>
+                            
+                            {% if user.is_authenticated and user == event.organizer %}
+                                <div class="flex space-x-2 ml-4">
+                                    <a href="{% url 'session_update' session.pk %}" 
+                                       class="text-blue-500 hover:text-blue-600 text-sm font-medium">
+                                        Edit
+                                    </a>
+                                    <a href="{% url 'session_delete' session.pk %}" 
+                                       class="text-red-500 hover:text-red-600 text-sm font-medium">
+                                        Delete
+                                    </a>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="text-gray-500 text-center py-8">No sessions added yet.</p>
+        {% endif %}
+    </div>
+    
+    <!-- Comments -->
+    <div class="bg-white rounded-lg shadow-lg p-8">
+        <h2 class="text-2xl font-bold text-gray-900 mb-4">Comments</h2>
+        
+        <!-- Comment Form (Attendees only) -->
+        {% if user.is_authenticated and is_attendee %}
+            <form id="comment-form" class="mb-6">
+                {% csrf_token %}
+                <textarea name="body" id="comment-body" rows="3" required
+                          placeholder="Share your thoughts about this event..."
+                          class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent mb-3"></textarea>
+                <button type="submit" 
+                        class="bg-primary text-white px-6 py-2 rounded-lg hover:bg-blue-600 transition font-medium">
+                    Post Comment
+                </button>
+            </form>
+        {% elif not user.is_authenticated %}
+            <div class="bg-gray-50 border border-gray-200 rounded-lg p-4 mb-6 text-center">
+                <p class="text-gray-600">
+                    <a href="{% url 'login' %}" class="text-primary hover:underline font-medium">Login</a> 
+                    as an attendee to comment on this event.
+                </p>
+            </div>
+        {% elif is_organizer %}
+            <div class="bg-gray-50 border border-gray-200 rounded-lg p-4 mb-6 text-center">
+                <p class="text-gray-600">Organizers cannot comment on events.</p>
+            </div>
+        {% endif %}
+        
+        <!-- Comments List -->
+        <div id="comments-container" class="space-y-4">
+            {% for comment in event.comments.all %}
+                <div class="border border-gray-200 rounded-lg p-4">
+                    <div class="flex items-start space-x-3">
+                        <div class="flex-shrink-0">
+                            <div class="w-10 h-10 bg-primary text-white rounded-full flex items-center justify-center font-bold">
+                                {{ comment.author.username|first|upper }}
+                            </div>
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex items-center space-x-2 mb-1">
+                                <span class="font-semibold text-gray-900">{{ comment.author.username }}</span>
+                                <span class="text-gray-400 text-sm">•</span>
+                                <span class="text-gray-500 text-sm">{{ comment.created_at|date:"F d, Y \a\t g:i A" }}</span>
+                            </div>
+                            <p class="text-gray-700">{{ comment.body }}</p>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <p class="text-gray-500 text-center py-8">No comments yet. Be the first to comment!</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="/static/js/bookmark.js"></script>
+<script src="/static/js/comments.js"></script>
+{% endblock %}
+
